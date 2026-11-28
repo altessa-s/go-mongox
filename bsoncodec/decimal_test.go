@@ -6,6 +6,7 @@ package bsoncodec_test
 
 import (
 	"errors"
+	"math/big"
 	"math/rand/v2"
 	"reflect"
 	"strconv"
@@ -13,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/shopspring/decimal"
+	"github.com/stretchr/testify/require"
 	"go.mongodb.org/mongo-driver/v2/bson"
 
 	"github.com/altessa-s/go-aip/decimal128"
@@ -85,6 +87,44 @@ func TestDecimalRoundTrip(t *testing.T) {
 			if !in.Amount.Equal(out.Discount.Decimal) {
 				t.Fatal("expected true: in.Amount.Equal(out.Discount.Decimal)")
 			}
+		})
+	}
+}
+
+func TestDecimal128ExponentLimits(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name string
+		wire string
+		exp  int32
+	}{
+		{name: "smallest positive", wire: "1E-6176", exp: -6176},
+		{name: "largest finite", wire: "9999999999999999999999999999999999E+6111", exp: 6111},
+		{name: "zero at min exponent", wire: "0E-6176", exp: -6176},
+		{name: "zero at max exponent", wire: "0E+6111", exp: 6111},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			d128, err := bson.ParseDecimal128(tc.wire)
+			require.NoError(t, err)
+
+			coefficient, exp, err := d128.BigInt()
+			require.NoError(t, err)
+			require.Equal(t, int(tc.exp), exp)
+
+			raw, err := bson.Marshal(bson.D{{Key: "amount", Value: d128}})
+			require.NoError(t, err)
+
+			var out money
+			require.NoError(t, unmarshal(raw, &out))
+			require.Zero(t, coefficient.Cmp(out.Amount.Coefficient()))
+			require.Equal(t, tc.exp, out.Amount.Exponent())
+
+			encoded, err := marshal(out)
+			require.NoError(t, err)
+			require.Equal(t, d128, bson.Raw(encoded).Lookup("amount").Decimal128())
 		})
 	}
 }
@@ -434,7 +474,7 @@ func TestDecimalCanonicalForm(t *testing.T) {
 func TestDecimalCanonicalMatchesDriver(t *testing.T) {
 	t.Parallel()
 
-	for _, d := range decimal128Corpus() {
+	for _, d := range decimal128Corpus(t) {
 		d128, fits := bson.ParseDecimal128FromBigInt(d.Coefficient(), int(d.Exponent()))
 		if want, got := fits, decimal128.Fits(d); !reflect.DeepEqual(want, got) {
 			t.Logf("%s e%d", d.Coefficient(), d.Exponent())
@@ -474,7 +514,9 @@ func TestDecimalCanonicalMatchesDriver(t *testing.T) {
 
 // decimal128Corpus returns decimals around every Decimal128 boundary: coefficient lengths about 34 digits with and without trailing
 // zeros, exponents about both ends of the range, zeros with any exponent, and a deterministic random spread.
-func decimal128Corpus() []decimal.Decimal {
+func decimal128Corpus(t testing.TB) []decimal.Decimal {
+	t.Helper()
+
 	coefficients := []string{"0", "1", "-1", "7", "10", "-1200", "123456789", strings.Repeat("9", 33), strings.Repeat("9", 34),
 		"-" + strings.Repeat("9", 34), strings.Repeat("9", 35), strings.Repeat("9", 34) + "0", strings.Repeat("9", 34) + "000",
 		"1" + strings.Repeat("0", 40), "-1" + strings.Repeat("0", 34), "12" + strings.Repeat("0", 33), "123" + strings.Repeat("0", 33)}
@@ -484,8 +526,11 @@ func decimal128Corpus() []decimal.Decimal {
 	var out []decimal.Decimal
 
 	for _, c := range coefficients {
+		coefficient, ok := new(big.Int).SetString(c, 10)
+		require.True(t, ok)
+
 		for _, e := range exponents {
-			out = append(out, decimal.RequireFromString(c+"e"+strconv.Itoa(int(e))))
+			out = append(out, decimal.NewFromBigInt(coefficient, e))
 		}
 	}
 
