@@ -86,7 +86,10 @@ func TestModuleGraphHasNoGoAIP(t *testing.T) {
 	out, err := cmd.Output()
 	require.NoError(t, err)
 
+	const root = "github.com/altessa-s/go-aip"
+
 	for line := range strings.Lines(string(out)) {
-		require.NotContains(t, line, "github.com/altessa-s/go-aip", "go-mongox must not require a go-aip module")
+		path, _, _ := strings.Cut(strings.TrimSpace(line), " ")
+		require.False(t, path == root || strings.HasPrefix(path, root+"/"), "go-mongox must not require the go-aip module %s", path)
 	}
 }

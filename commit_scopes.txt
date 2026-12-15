@@ -15,6 +15,7 @@ bsoncodec                   # Registers BSON codecs for optional values, exact d
 bsonfilter                  # Validates filters and prepares ordered BSON for execution
 bsonraw                     # Walks raw BSON and checks element boundaries
 indexes                     # Resolves index names and creates indexes
+keyset                      # Retired: the package moved to go-aip; kept so earlier history stays valid
 
 # Tooling
 devtools                    # Development tool dependencies
