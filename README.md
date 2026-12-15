@@ -21,8 +21,10 @@ Go 1.27 or later and mongo-driver v2. CI exercises driver v2.8.0 and v2.10.1 aga
 ## Installation
 
 ```sh
-go get github.com/altessa-s/go-mongox@v0.1.0
+go get github.com/altessa-s/go-mongox@v0.2.0
 ```
+
+Since v0.2.0 go-mongox no longer depends on go-aip. The `keyset` package moved to `github.com/altessa-s/go-aip/backend/mongo/keyset`, and the decimal helpers come from `github.com/altessa-s/go-atlas-core/types/decimal128`. Upgrade go-mongox and go-aip together; v0.1.x still requires `go-aip/decimal128`.
 
 ## Packages
 
