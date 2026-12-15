@@ -2,7 +2,7 @@
 # Use these scopes in conventional commits: type(scope): description
 # The scope is optional: omit it for repository-wide changes. Never use `root`.
 # Only the first word of a non-comment line is a scope.
-# Example: fix(keyset): bind tokens to the prepared filter
+# Example: fix(bsonfilter): bind the prepared filter to its bytes
 
 # Repository scopes
 deps                        # Dependency updates (Dependabot writes build(deps): bump ...)
@@ -15,7 +15,7 @@ bsoncodec                   # Registers BSON codecs for optional values, exact d
 bsonfilter                  # Validates filters and prepares ordered BSON for execution
 bsonraw                     # Walks raw BSON and checks element boundaries
 indexes                     # Resolves index names and creates indexes
-keyset                      # Reads signed keyset pages from MongoDB collections
+keyset                      # Retired: the package moved to go-aip; kept so earlier history stays valid
 
 # Tooling
 devtools                    # Development tool dependencies

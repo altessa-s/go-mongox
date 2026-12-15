@@ -2,18 +2,17 @@ module github.com/altessa-s/go-mongox
 
 go 1.27.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
-	github.com/altessa-s/go-aip v0.2.0
-	github.com/altessa-s/go-atlas-core v0.5.0
+	github.com/altessa-s/go-atlas-core v0.5.1
+	github.com/altessa-s/go-atlas-core/types/decimal128 v0.5.1
 	github.com/shopspring/decimal v1.6.0
 	github.com/stretchr/testify v1.12.1
 	go.mongodb.org/mongo-driver/v2 v2.10.1
 )
 
 require (
-	github.com/altessa-s/go-kryptos v0.2.0 // indirect
 	github.com/klauspost/compress v1.20.3 // indirect
 	github.com/xdg-go/scram v1.4.0 // indirect
 	github.com/xdg-go/stringprep v1.0.4 // indirect

@@ -12,7 +12,7 @@ import (
 	"github.com/shopspring/decimal"
 	"go.mongodb.org/mongo-driver/v2/bson"
 
-	"github.com/altessa-s/go-aip/decimal128"
+	"github.com/altessa-s/go-atlas-core/types/decimal128"
 )
 
 // ErrDecimalOutOfRange is returned when a decimal.Decimal cannot be stored
@@ -20,7 +20,7 @@ import (
 // exponent outside [-6176, 6111]. The value is never rounded. A coefficient
 // of more than 4096 bits fails before its trailing zeros are folded, in time
 // independent of its size. The codec stores exactly the decimals that
-// go-aip/decimal128.Fits accepts, in the form decimal128.Canonical returns;
+// go-atlas-core/types/decimal128.Fits accepts, in the form decimal128.Canonical returns;
 // validate input with decimal128.Fits to refuse a value before it reaches the
 // store.
 var ErrDecimalOutOfRange = errors.New("bsoncodec: decimal not representable as Decimal128")

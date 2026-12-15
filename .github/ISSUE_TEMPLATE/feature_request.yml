@@ -35,7 +35,6 @@ body:
         - bsonfilter
         - bsonraw
         - indexes
-        - keyset
         - devtools
         - ci
         - new package

@@ -43,7 +43,7 @@ range rules in a scratch repository.
 ## Examples
 
 ```text
-fix(keyset): bind tokens to the prepared filter
+fix(bsonfilter): bind the prepared filter to its bytes
 feat(bsonfilter): reject unsupported document types
 build(deps): bump golang.org/x/sys from 0.48.0 to 0.49.0
 build: pin the options generator

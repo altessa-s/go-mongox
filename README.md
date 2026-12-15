@@ -11,8 +11,8 @@
 import "github.com/altessa-s/go-mongox/<package>"
 ```
 
-MongoDB primitives shared by Go services and consumer adapters. Import individual packages for BSON encoding, filter preparation, signed keyset
-pagination and index creation.
+MongoDB primitives shared by Go services and consumer adapters. Import individual packages for BSON encoding, filter validation and preparation
+and index creation.
 
 ## Requirements
 
@@ -21,8 +21,10 @@ Go 1.27 or later and mongo-driver v2. CI exercises driver v2.8.0 and v2.10.1 aga
 ## Installation
 
 ```sh
-go get github.com/altessa-s/go-mongox@v0.1.0
+go get github.com/altessa-s/go-mongox@v0.2.0
 ```
+
+Since v0.2.0 go-mongox no longer depends on go-aip. The `keyset` package moved to `github.com/altessa-s/go-aip/backend/mongo/keyset`, and the decimal helpers come from `github.com/altessa-s/go-atlas-core/types/decimal128`. Upgrade go-mongox and go-aip together; v0.1.x still requires `go-aip/decimal128`.
 
 ## Packages
 
@@ -33,16 +35,14 @@ go get github.com/altessa-s/go-mongox@v0.1.0
 | [bsonfilter](./bsonfilter) | Validates filters and prepares ordered BSON for execution                 |
 | [bsonraw](./bsonraw)       | Walks raw BSON and checks element boundaries                              |
 | [indexes](./indexes)       | Resolves index names and creates indexes                                  |
-| [keyset](./keyset)         | Reads signed keyset pages from MongoDB collections                        |
 
 ## Design principles
 
-Validate filter values before encoding. Bind page tokens to the exact BSON used for the query. Ordered documents, scalar types and existing token
-bindings are part of the compatibility contract. Consumers own collection lifecycle and index reconciliation.
+Validate filter values before encoding. Ordered documents and scalar types are part of the compatibility contract. Consumers own collection lifecycle and index reconciliation.
 
 ## Versioning
 
-The root module and its six packages share one semantic version. Historical BSON and token examples live in [testdata](./testdata).
+The root module and its five packages share one semantic version. Historical BSON examples live in [testdata](./testdata).
 
 ## Development
 
