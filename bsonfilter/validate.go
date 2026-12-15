@@ -12,9 +12,10 @@ import (
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 
-	"github.com/altessa-s/go-aip/decimal128"
+	"github.com/altessa-s/go-atlas-core/types/decimal128"
 
-	filtereval "github.com/altessa-s/go-aip/filter/evaluator"
+	"github.com/altessa-s/go-mongox/bsonbound"
+
 	coremaps "github.com/altessa-s/go-atlas-core/collections/maps"
 )
 
@@ -29,7 +30,7 @@ const maxFilterNodes = 1 << 18
 // maxFilterBytes bounds the BSON a filter encodes to, the raw BSON a filter may hold and the variable-size bytes [Validate]
 // counts (keys, strings, binaries, regular expressions and raw BSON, each as often as the encoding repeats it): MongoDB's
 // document limit. A filter within it is bounded for every pass over it, canonicalization included, not only for the encoder.
-const maxFilterBytes = filtereval.MaxDocumentBytes
+const maxFilterBytes = bsonbound.MaxDocumentBytes
 
 // encodeNesting bounds the documents the bounded encoder of a filter holds open at once: [maxFilterNesting] and the wrapping
 // document.

@@ -11,8 +11,8 @@
 import "github.com/altessa-s/go-mongox/<package>"
 ```
 
-MongoDB primitives shared by Go services and consumer adapters. Import individual packages for BSON encoding, filter preparation, signed keyset
-pagination and index creation.
+MongoDB primitives shared by Go services and consumer adapters. Import individual packages for BSON encoding, filter validation and preparation
+and index creation.
 
 ## Requirements
 
@@ -33,16 +33,14 @@ go get github.com/altessa-s/go-mongox@v0.1.0
 | [bsonfilter](./bsonfilter) | Validates filters and prepares ordered BSON for execution                 |
 | [bsonraw](./bsonraw)       | Walks raw BSON and checks element boundaries                              |
 | [indexes](./indexes)       | Resolves index names and creates indexes                                  |
-| [keyset](./keyset)         | Reads signed keyset pages from MongoDB collections                        |
 
 ## Design principles
 
-Validate filter values before encoding. Bind page tokens to the exact BSON used for the query. Ordered documents, scalar types and existing token
-bindings are part of the compatibility contract. Consumers own collection lifecycle and index reconciliation.
+Validate filter values before encoding. Ordered documents and scalar types are part of the compatibility contract. Consumers own collection lifecycle and index reconciliation.
 
 ## Versioning
 
-The root module and its six packages share one semantic version. Historical BSON and token examples live in [testdata](./testdata).
+The root module and its five packages share one semantic version. Historical BSON examples live in [testdata](./testdata).
 
 ## Development
 

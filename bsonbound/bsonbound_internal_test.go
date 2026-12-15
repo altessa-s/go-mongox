@@ -11,8 +11,6 @@ import (
 	"testing"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
-
-	filtereval "github.com/altessa-s/go-aip/filter/evaluator"
 )
 
 // testNesting is the nesting limit of the tests.
@@ -86,7 +84,7 @@ func TestBoundedWriterMeasuresExactSize(t *testing.T) {
 
 	doc := writerCorpus()
 
-	buf, bound, err := encodeBounded(t, doc, filtereval.MaxDocumentBytes)
+	buf, bound, err := encodeBounded(t, doc, MaxDocumentBytes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +103,7 @@ func TestBoundedWriterMeasuresExactSize(t *testing.T) {
 	}
 
 	// A bson.Raw is copied value by value through the bounded writer.
-	buf, bound, err = encodeBounded(t, bson.D{{Key: "raw", Value: bson.Raw(raw)}}, filtereval.MaxDocumentBytes)
+	buf, bound, err = encodeBounded(t, bson.D{{Key: "raw", Value: bson.Raw(raw)}}, MaxDocumentBytes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +118,7 @@ func TestBoundedWriterRefusesPastLimit(t *testing.T) {
 
 	doc := bson.D{{Key: "v", Value: "0123456789"}}
 
-	buf, _, err := encodeBounded(t, doc, filtereval.MaxDocumentBytes)
+	buf, _, err := encodeBounded(t, doc, MaxDocumentBytes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -145,7 +143,7 @@ func TestBoundedWriterRefusesDeepNesting(t *testing.T) {
 		deep = bson.D{{Key: "d", Value: deep}}
 	}
 
-	_, _, err := encodeBounded(t, bson.D{{Key: "v", Value: deep}}, filtereval.MaxDocumentBytes)
+	_, _, err := encodeBounded(t, bson.D{{Key: "v", Value: deep}}, MaxDocumentBytes)
 	if !errors.Is(err, ErrLimitExceeded) {
 		t.Fatalf("got %v, want %v", err, ErrLimitExceeded)
 	}

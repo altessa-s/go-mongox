@@ -14,7 +14,7 @@ import (
 	"github.com/shopspring/decimal"
 	"go.mongodb.org/mongo-driver/v2/bson"
 
-	"github.com/altessa-s/go-aip/decimal128"
+	"github.com/altessa-s/go-atlas-core/types/decimal128"
 	"github.com/altessa-s/go-atlas-core/types/optional"
 
 	coremaps "github.com/altessa-s/go-atlas-core/collections/maps"

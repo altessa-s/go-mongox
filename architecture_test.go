@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Check the owning module as go-aip also hosts separately released consumer adapters.
+// Check the owning module as go-atlas-core also hosts the separately released decimal128 module.
 func TestProductionDependencies(t *testing.T) {
 	t.Parallel()
 
@@ -26,7 +26,6 @@ func TestProductionDependencies(t *testing.T) {
 		"bsonfilter": {"bsonbound", "bsonraw"},
 		"bsonraw":    nil,
 		"indexes":    nil,
-		"keyset":     {"bsonfilter", "bsonraw"},
 	}
 
 	type pkg struct {
@@ -69,10 +68,25 @@ func TestProductionDependencies(t *testing.T) {
 			switch q.Module.Path {
 			case module:
 				require.Contains(t, edges[name], strings.TrimPrefix(dep, module+"/"), "%s imports %s", path, dep)
-			case "github.com/altessa-s/go-aip", "github.com/altessa-s/go-atlas-core", "github.com/shopspring/decimal", "go.mongodb.org/mongo-driver/v2":
+			case "github.com/altessa-s/go-atlas-core", "github.com/altessa-s/go-atlas-core/types/decimal128", "github.com/shopspring/decimal", "go.mongodb.org/mongo-driver/v2":
 			default:
 				t.Errorf("%s imports %s from disallowed module %s", path, dep, q.Module.Path)
 			}
 		}
+	}
+}
+
+// The module graph, test-only requirements included, holds no go-aip module: go-aip depends on go-mongox, never the reverse.
+func TestModuleGraphHasNoGoAIP(t *testing.T) {
+	t.Parallel()
+
+	cmd := exec.CommandContext(t.Context(), "go", "list", "-m", "all")
+	cmd.Env = append(cmd.Environ(), "GOWORK=off")
+
+	out, err := cmd.Output()
+	require.NoError(t, err)
+
+	for line := range strings.Lines(string(out)) {
+		require.NotContains(t, line, "github.com/altessa-s/go-aip", "go-mongox must not require a go-aip module")
 	}
 }

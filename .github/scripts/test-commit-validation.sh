@@ -9,7 +9,7 @@ checks=0
 
 # Two package scopes of this repository; the shared cases below use them so
 # that no case depends on another repository's package names.
-scope_a=keyset
+scope_a=bsonraw
 scope_b=bsonfilter
 for scope in "$scope_a" "$scope_b" deps README docs devtools ci; do
     if ! awk '!/^[[:space:]]*#/ && NF {print $1}' commit_scopes.txt | grep -Fxq -- "$scope"; then

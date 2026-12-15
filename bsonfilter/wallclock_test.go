@@ -13,8 +13,8 @@ import (
 // -race -shuffle=on -covermode=atomic -coverpkg=./...: an atomic counter on every statement, synchronized by the race detector and
 // contended by the parallel tests, slows the timed loops beyond the race detector alone, by a factor the load of the machine decides.
 // The factor was measured against the bounds the callers passed under -race: three
-// such runs of the root and backend/mongo modules measured a worst elapsed/bound ratio of 5.4 (keyset
-// TestValidateRejectsSharedGraphs, against its 5 s race-scaled bound; every other bound stayed under 0.6), so 15 leaves 2.8x
+// such runs of the root and backend/mongo modules measured a worst elapsed/bound ratio of 5.4
+// (TestValidateRejectsSharedGraphs, against its 5 s race-scaled bound; every other bound stayed under 0.6), so 15 leaves 2.8x
 // headroom. The multiplied bound guards against a superlinear regression, whose time grows with the input far past any constant
 // factor, not against a constant-factor slowdown, which only the plain and -race runs catch.
 const coverageSlowdown = 15

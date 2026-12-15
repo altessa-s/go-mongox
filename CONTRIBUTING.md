@@ -78,9 +78,9 @@ subject.
 Examples:
 
 ```
-fix(keyset): bind tokens to the prepared filter
+fix(bsonfilter): bind the prepared filter to its bytes
 feat(bsonfilter): reject unsupported document types
-refactor(keyset): split the position decoder
+refactor(bsonraw): split the element walker
 test(bsonfilter): cover nested map order
 docs(README): add quick start examples
 build(devtools): bump golangci-lint

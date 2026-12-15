@@ -9,9 +9,20 @@ import (
 	"errors"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
-
-	filtereval "github.com/altessa-s/go-aip/filter/evaluator"
 )
+
+// MaxDocumentBytes is MongoDB's limit on a document: 16 MiB of BSON.
+const MaxDocumentBytes = 16 << 20
+
+// EncodedBytesPerUnit is the BSON bytes one unit of a [Budget] pays for: [NewValueWriter] charges the budget one unit per this many
+// bytes it forwards. A filter evaluator that charges the same budget for the work of reading a value uses the same rate.
+const EncodedBytesPerUnit = 16
+
+// Budget is the work budget an encoding is charged to: Charge spends units, or exhausts the budget and reports false when fewer
+// are left. A filter evaluator's data budget satisfies it.
+type Budget interface {
+	Charge(units int) bool
+}
 
 // ErrLimitExceeded fails an encoding that would exceed its byte limit, its nesting limit or its budget.
 var ErrLimitExceeded = errors.New("bsonbound: BSON encoding exceeds its limit")
@@ -40,7 +51,7 @@ const (
 // Bound measures the BSON a [NewValueWriter] forwards, charges it to a budget as it grows and refuses a value once the encoding
 // would exceed its byte limit, the budget or its nesting limit.
 type Bound struct {
-	budget  filtereval.Budget // nil charges nothing
+	budget  Budget // nil charges nothing
 	limit   int
 	nesting int
 	size    int // BSON bytes forwarded so far
@@ -66,7 +77,7 @@ func (b *Bound) add(n int) error {
 		return nil
 	}
 
-	if units := b.size/filtereval.EncodedBytesPerUnit - b.charged; units > 0 {
+	if units := b.size/EncodedBytesPerUnit - b.charged; units > 0 {
 		if !b.budget.Charge(units) {
 			return ErrLimitExceeded
 		}
@@ -101,8 +112,8 @@ type boundedValueWriter struct {
 var _ bson.ValueWriter = boundedValueWriter{}
 
 // NewValueWriter returns vw bounded to limit bytes of BSON and nesting open documents, arrays and scopes, charged to budget (nil:
-// no budget) at one unit per [filtereval.EncodedBytesPerUnit] bytes.
-func NewValueWriter(vw bson.ValueWriter, limit, nesting int, budget filtereval.Budget) (bson.ValueWriter, *Bound) {
+// no budget) at one unit per [EncodedBytesPerUnit] bytes.
+func NewValueWriter(vw bson.ValueWriter, limit, nesting int, budget Budget) (bson.ValueWriter, *Bound) {
 	bound := &Bound{budget: budget, limit: limit, nesting: nesting}
 	return boundedValueWriter{vw: vw, bound: bound}, bound
 }
